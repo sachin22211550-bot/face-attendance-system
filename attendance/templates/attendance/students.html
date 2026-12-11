@@ -1,0 +1,33 @@
+{% extends 'attendance/base.html' %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h3 class="mb-0">Registered Students <span class="badge text-bg-secondary">{{ students|length }}</span></h3>
+  <a class="btn btn-primary" href="{% url 'register_student' %}"><i class="bi bi-person-plus me-1"></i> Register new</a>
+</div>
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-5"><input name="q" value="{{ q }}" class="form-control" placeholder="Search name or roll no"></div>
+  <div class="col-md-4"><select name="class_name" class="form-select"><option value="">All classes</option>
+    {% for c in classes %}<option value="{{ c }}" {% if c == class_name %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><button class="btn btn-outline-primary w-100">Filter</button></div>
+</form>
+<div class="card border-0 shadow-sm"><div class="table-responsive">
+<table class="table table-hover align-middle mb-0">
+  <thead class="table-light"><tr><th>Photo</th><th>Roll No</th><th>Name</th><th>Class</th><th>E-mail</th>{% if request.session.role == 'admin' %}<th></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for s in students %}
+    <tr>
+      <td>{% if s.image_path %}<img src="/media/{{ s.image_path }}" class="rounded-circle" width="44" height="44" style="object-fit:cover" alt="">{% endif %}</td>
+      <td>{{ s.roll_no }}</td><td>{{ s.name }}</td><td>{{ s.class_name }}</td><td>{{ s.email|default:"-" }}</td>
+      {% if request.session.role == 'admin' %}
+      <td class="text-end">
+        <form method="post" action="{% url 'delete_student' s.roll_no %}" onsubmit="return confirm('Remove {{ s.name|escapejs }}? Past attendance records are kept.');">
+          {% csrf_token %}<button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form>
+      </td>{% endif %}
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="text-center text-muted py-4">No students found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'attendance/base.html' %}
+{% load static %}
+{% block title %}Take Attendance{% endblock %}
+{% block content %}
+<h3 class="mb-3">Live Attendance</h3>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm"><div class="card-body">
+      <div class="video-wrap">
+        <video id="video" autoplay playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div id="video-placeholder" class="video-placeholder"><i class="bi bi-camera-video-off"></i><div>Camera is off</div></div>
+      </div>
+      <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
+        <select id="class-select" class="form-select w-auto">
+          <option value="">All classes</option>
+          {% for c in classes %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+        </select>
+        <button id="btn-start" class="btn btn-success"><i class="bi bi-play-fill"></i> Start</button>
+        <button id="btn-stop" class="btn btn-danger" disabled><i class="bi bi-stop-fill"></i> Stop</button>
+        <span id="status" class="text-muted small ms-auto">Idle</span>
+      </div>
+      <div class="form-text mt-1">Pick the class being taught so only its students are matched (fewer false matches).</div>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="mb-0">Recognised this session</h6>
+        <span class="badge text-bg-success" id="new-count">0 new</span>
+      </div>
+      <ul id="log" class="list-group list-group-flush log-list">
+        <li class="list-group-item text-muted" id="log-empty">Nobody recognised yet.</li>
+      </ul>
+    </div></div>
+  </div>
+</div>
+<div id="live-config" data-url="{% url 'api_recognize' %}" class="d-none"></div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'attendance/js/live_attendance.js' %}"></script>{% endblock %}

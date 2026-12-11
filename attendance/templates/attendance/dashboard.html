@@ -1,0 +1,57 @@
+{% extends 'attendance/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <h3 class="mb-0">Dashboard <small class="text-muted fs-6">{{ today }}</small></h3>
+  <a href="{% url 'live_attendance' %}" class="btn btn-success"><i class="bi bi-camera-video me-1"></i> Start taking attendance</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card stat-card border-0 shadow-sm"><div class="card-body">
+    <div class="text-muted small">Registered students</div><div class="display-6">{{ total_students }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat-card border-0 shadow-sm"><div class="card-body">
+    <div class="text-muted small">Present today</div><div class="display-6 text-success">{{ present_today }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat-card border-0 shadow-sm"><div class="card-body">
+    <div class="text-muted small">Absent today</div><div class="display-6 text-danger">{{ absent_today }}</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card stat-card border-0 shadow-sm"><div class="card-body">
+    <div class="text-muted small">Today's attendance</div><div class="display-6">{{ percent_today }}%</div></div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100"><div class="card-body">
+      <h6 class="card-title">Last 7 days</h6>
+      <canvas id="trendChart" height="200"></canvas>
+    </div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card border-0 shadow-sm h-100"><div class="card-body">
+      <div class="d-flex justify-content-between"><h6 class="card-title">Latest check-ins today</h6>
+        <a href="{% url 'records' %}?date={{ today }}" class="small">View all</a></div>
+      <table class="table table-sm align-middle mb-0">
+        <thead><tr><th>Time</th><th>Roll No</th><th>Name</th><th>Class</th></tr></thead>
+        <tbody>
+        {% for r in recent %}
+          <tr><td>{{ r.time }}</td><td>{{ r.roll_no }}</td><td>{{ r.student_name }}</td><td>{{ r.class_name }}</td></tr>
+        {% empty %}
+          <tr><td colspan="4" class="text-center text-muted py-4">No attendance marked yet today.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div></div>
+  </div>
+</div>
+{{ trend|json_script:"trend-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const t = JSON.parse(document.getElementById('trend-data').textContent);
+  new Chart(document.getElementById('trendChart'), {
+    type: 'bar',
+    data: { labels: t.labels, datasets: [{ label: 'Students present', data: t.values, backgroundColor: '#0d6efd99', borderRadius: 4 }] },
+    options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends 'attendance/base.html' %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h3 class="mb-3">Reports</h3>
+<form method="get" class="card card-body border-0 shadow-sm mb-3" id="report-form">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-2"><label class="form-label small mb-1">Report type</label>
+      <select name="type" id="type" class="form-select">
+        <option value="daily" {% if rtype == 'daily' %}selected{% endif %}>Daily</option>
+        <option value="monthly" {% if rtype == 'monthly' %}selected{% endif %}>Monthly</option>
+        <option value="student" {% if rtype == 'student' %}selected{% endif %}>Student-wise</option>
+      </select></div>
+    <div class="col-md-3 f-daily f-monthly"><label class="form-label small mb-1">Class</label>
+      <select name="class_name" class="form-select"><option value="">All classes</option>
+      {% for c in classes %}<option value="{{ c }}" {% if c == class_name %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+    <div class="col-md-2 f-daily"><label class="form-label small mb-1">Date</label><input type="date" name="date" value="{{ date }}" class="form-control"></div>
+    <div class="col-md-2 f-monthly"><label class="form-label small mb-1">Month</label><input type="month" name="month" value="{{ month }}" class="form-control"></div>
+    <div class="col-md-3 f-student"><label class="form-label small mb-1">Roll No / PRN</label>
+      <input name="roll_no" value="{{ roll_no }}" list="student-options" class="form-control">
+      <datalist id="student-options">{% for s in all_students %}<option value="{{ s.roll_no }}">{{ s.name }}</option>{% endfor %}</datalist></div>
+    <div class="col-md-2 f-student"><label class="form-label small mb-1">From</label><input type="date" name="date_from" value="{{ date_from }}" class="form-control"></div>
+    <div class="col-md-2 f-student"><label class="form-label small mb-1">To</label><input type="date" name="date_to" value="{{ date_to }}" class="form-control"></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100">Generate</button></div>
+  </div>
+</form>
+
+{% if report %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+  <h5 class="mb-0">{{ report.title }}</h5>
+  <div class="btn-group">
+    <a class="btn btn-outline-success" href="?{{ export_qs }}&export=csv"><i class="bi bi-filetype-csv"></i> Download CSV</a>
+    <a class="btn btn-outline-success" href="?{{ export_qs }}&export=xlsx"><i class="bi bi-file-earmark-excel"></i> Download Excel</a>
+  </div>
+</div>
+<div class="row g-2 mb-3">
+  {% for label, value in report.summary %}
+  <div class="col-6 col-md-3"><div class="card border-0 shadow-sm"><div class="card-body py-2">
+    <div class="text-muted small">{{ label }}</div><div class="fs-4">{{ value }}</div></div></div></div>
+  {% endfor %}
+</div>
+<div class="card border-0 shadow-sm"><div class="table-responsive">
+<table class="table table-hover align-middle mb-0">
+  <thead class="table-light"><tr>{% for c in report.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in report.rows %}
+    <tr>{% for cell in row %}<td>
+      {% if cell == 'Present' %}<span class="badge text-bg-success">Present</span>
+      {% elif cell == 'Absent' %}<span class="badge text-bg-danger">Absent</span>
+      {% elif cell == 'Shortage' %}<span class="badge text-bg-warning">Shortage</span>
+      {% elif cell == 'OK' %}<span class="badge text-bg-light border">OK</span>
+      {% else %}{{ cell }}{% endif %}</td>{% endfor %}</tr>
+  {% empty %}
+    <tr><td colspan="{{ report.columns|length }}" class="text-center text-muted py-4">No data for this selection.</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div></div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Show only the filter fields that belong to the selected report type.
+  const typeSel = document.getElementById('type');
+  function syncFields() {
+    ['daily', 'monthly', 'student'].forEach(t =>
+      document.querySelectorAll('.f-' + t).forEach(el => {
+        const keep = typeSel.value === t || el.classList.contains('f-' + typeSel.value);
+        el.classList.toggle('d-none', !keep);
+      }));
+  }
+  typeSel.addEventListener('change', syncFields);
+  syncFields();
+</script>
+{% endblock %}
